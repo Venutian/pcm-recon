@@ -32,3 +32,7 @@ PCMDBEdit/PCM DBEdit By Davy.pdb
 .kit-samples/
 # Local-only scripts (not part of the published app)
 src-tauri/examples/
+# Botyard's folder holds the crew's job worktrees; only the Status page reader and its test are tracked
+.botyard/*
+!.botyard/status.mjs
+!.botyard/status.test.mjs
