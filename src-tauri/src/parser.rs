@@ -716,7 +716,7 @@ pub fn extract(db: &Cdb, path: &str) -> Result<SaveData, String> {
             classic_rating: classic[i],
             injured: matches!(state[i], 2 | 4),
             will_retire: retire[i] != 0,
-            on_market: market.contains(&id),
+            on_market: on_market(market.contains(&id), free_agent, contract.map(|c| c.end).unwrap_or(0), now.year, retire[i] != 0),
             ..Default::default()
         };
         let v = |k: usize| (clamp(s[k].0[i]), clamp(s[k].1[i]));
@@ -882,6 +882,14 @@ fn build_finance(db: &Cdb, team_id: i32, teams: &[Team], sponsor_names: &HashMap
 }
 
 /// Cash balance: the `SOLDE` row of `GAM_career_data`.
+/// Whether a rider can be signed for next season. The game's own list
+/// (`DYN_transfer_available_cyclist`) is filled once for the first season and
+/// later holds only free agents, so riders whose contract ends this season are
+/// added from their contract, unless they retire when it ends.
+fn on_market(in_game_list: bool, free_agent: bool, contract_end: i32, season: i32, will_retire: bool) -> bool {
+    in_game_list || free_agent || (contract_end > 0 && contract_end <= season && !will_retire)
+}
+
 pub fn career_balance(db: &Cdb) -> Option<f32> {
     let row = db.find_row_str("GAM_career_data", "CONSTANT", "SOLDE")?;
     db.floats("GAM_career_data", "value")?.get(row).copied()
@@ -890,6 +898,17 @@ pub fn career_balance(db: &Cdb) -> Option<f32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn contract_ending_this_season_is_on_market_in_any_season() {
+        // Second season (2027): the game's list no longer names riders whose contract ends in 2027.
+        assert!(on_market(false, false, 2027, 2027, false));
+        assert!(on_market(false, true, 0, 2027, false));
+        assert!(on_market(true, false, 2028, 2027, false));
+        assert!(!on_market(false, false, 2028, 2027, false));
+        assert!(!on_market(false, false, 2027, 2027, true));
+        assert!(!on_market(false, false, 0, 2027, false));
+    }
 
     #[test]
     fn extracts_career_save() {
