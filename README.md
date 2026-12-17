@@ -88,7 +88,3 @@ npm run tauri dev      # run in development
 npm run tauri build    # Windows installer
 cd src-tauri && cargo test   # save tests use PCM_SAVE, or a .cdb in the repo root; skipped without one
 ```
-
-## Support
-
-Support development on [Ko-fi](https://ko-fi.com/ngen).
