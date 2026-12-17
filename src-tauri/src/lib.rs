@@ -619,3 +619,28 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error running PCM Recon");
 }
+
+#[cfg(test)]
+mod no_donation_links {
+    /// The owner's call: the app, the README and the release notes carry no donation link.
+    #[test]
+    fn no_donation_links() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        assert!(!root.join(".github/FUNDING.yml").exists(), ".github/FUNDING.yml is back");
+        let mut files = vec![root.join("README.md"), root.join(".github/workflows/release.yml"), root.join("index.html")];
+        let mut dirs = vec![root.join("src")];
+        while let Some(d) = dirs.pop() {
+            for e in std::fs::read_dir(&d).unwrap().flatten() {
+                let p = e.path();
+                if p.is_dir() { dirs.push(p) } else { files.push(p) }
+            }
+        }
+        for f in files {
+            let Ok(text) = std::fs::read_to_string(&f) else { continue };
+            let lower = text.to_lowercase();
+            for bad in ["ko-fi", "buy me a coffee", "buymeacoffee", "patreon", "paypal.me", "github.com/sponsors"] {
+                assert!(!lower.contains(bad), "{} mentions {bad}", f.display());
+            }
+        }
+    }
+}

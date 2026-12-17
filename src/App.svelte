@@ -1,10 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { activeSection, save, meta, finance, myTeam, isLoading, loadStatus, selectedRider, paletteOpen, shortlist, compareIds, lastSavePath, goTo } from "./lib/stores";
-  import { loadWorkspace, loadSave, reloadSave, pickSave, saveModified, openExternal, isDesktop } from "./lib/api";
+  import { loadWorkspace, loadSave, reloadSave, pickSave, saveModified, isDesktop } from "./lib/api";
   import { NAV } from "./lib/nav";
   import { eurShort, fmtDate, teamColor } from "./lib/format";
-  import { DONATE_URL } from "./lib/config";
   import Icon from "./lib/components/Icon.svelte";
   import DetailPanel from "./lib/components/DetailPanel.svelte";
   import Toasts from "./lib/components/Toasts.svelte";
@@ -52,9 +51,6 @@
     if (e.key === "F5" && $save) { e.preventDefault(); reloadSave(); }
   }
 
-  // The browser preview has no Tauri backend, so open the page in a new tab there.
-  const donate = () => (isDesktop ? openExternal(DONATE_URL) : window.open(DONATE_URL, "_blank"));
-
   $: badge =(name: string) => name === "Shortlist" ? $shortlist.size : name === "Compare" ? $compareIds.length : 0;
   $: balance = $finance?.balance ?? 0;
 </script>
@@ -94,9 +90,6 @@
           <span>{$save.meta.file_name}</span>
           <small>{$save.meta.mod_name || "PCM database"}</small>
         </div>
-      {/if}
-      {#if DONATE_URL}
-        <button class="coffee" on:click={donate} title="Support PCM Recon on Ko-fi"><Icon name="coffee" size={17} /><span>Buy me a coffee</span></button>
       {/if}
     </div>
   </nav>
@@ -168,13 +161,6 @@
   .file { display: flex; flex-direction: column; font-size: 12px; color: var(--ink-2); overflow: hidden; }
   .file span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .file small { color: var(--ink-4); }
-  .coffee {
-    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 9px 12px;
-    border: none; border-radius: 8px; background: #ff5e5b; color: #fff; cursor: pointer;
-    font: inherit; font-size: 13.5px; font-weight: 600; box-shadow: 0 2px 10px #ff5e5b40;
-    transition: background 0.12s, transform 0.12s;
-  }
-  .coffee:hover { background: #ff7471; transform: translateY(-1px); }
 
   main { display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
   .strip {
@@ -206,7 +192,7 @@
 
   @media (max-width: 1250px) {
     .app.with-detail { grid-template-columns: 64px minmax(0, 1fr) 360px; }
-    .app.with-detail .nav span, .app.with-detail .glabel, .app.with-detail .brand div, .app.with-detail .file, .app.with-detail .coffee span { display: none; }
+    .app.with-detail .nav span, .app.with-detail .glabel, .app.with-detail .brand div, .app.with-detail .file { display: none; }
     .app.with-detail .side-foot { padding: 12px 10px 16px; }
     .app.with-detail .badge { display: none; }
   }

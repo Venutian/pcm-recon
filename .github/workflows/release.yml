@@ -51,8 +51,6 @@ jobs:
             | ![Kits](https://raw.githubusercontent.com/Venutian/pcm-recon/${{ github.ref_name }}/docs/screenshots/kits.webp) | ![Kit editor](https://raw.githubusercontent.com/Venutian/pcm-recon/${{ github.ref_name }}/docs/screenshots/kit-editor.webp) |
 
             See the [README](https://github.com/Venutian/pcm-recon#readme) for what it does and how to edit a save safely.
-
-            Support development on [Ko-fi](https://ko-fi.com/ngen).
           releaseDraft: true
           prerelease: false
           generateReleaseNotes: false
